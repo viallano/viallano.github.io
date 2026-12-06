@@ -911,5 +911,24 @@ a.chip.solid { background: var(--accent); color: var(--accent-ink); }
 })();
 </script>
 
+<script data-goatcounter="https://vialllano.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href]');
+  if(!a||!window.goatcounter||!window.goatcounter.count)return;
+  var h=a.getAttribute('href')||'',n='otro';
+  if(/waze\.com\/live-map/.test(h))n='waze-mapa-vivo';
+  else if(/waze/.test(h))n='waze-ruta';
+  else if(/google\.com\/maps/.test(h))n=/dir/.test(h)?'gmaps-ruta':'gmaps-trafico';
+  else if(/x\.com\/CoviandinaSAS/.test(h))n='coviandina-x';
+  else if(/coviandina\.com/.test(h))n='coviandina-web';
+  else if(/solidario|movilidadbogota/.test(h))n='pp-solidario';
+  else if(/windy/.test(h))n='radar-lluvia';
+  else if(/docs\.google\.com\/forms/.test(h))n='formulario';
+  else if(/villavicencio\.gov/.test(h))n='poligono-vvc';
+  else if(/policia|ani\.gov|numeral767|radionacional|bogota\.gov/.test(h))n='fuente-oficial';
+  window.goatcounter.count({path:'click-'+n,title:n,event:true});
+},true);
+</script>
 </body>
 </html>
