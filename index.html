@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vía al Llano Hoy</title>
+<meta name="description" content="Pico y placa Bogotá y Villavicencio, lluvia, peajes y estado de la vía Bogotá–Villavicencio.">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow column, like a highway sign over a route strip. Sign header, trip controls (direction, date, time, plate), rule cards for that exact trip, rain by place, then the road as a K-marker spine. */
+:root {
+  --bg: #eef2ee;
+  --surface: #fbfcfa;
+  --ink: #12231c;
+  --muted: #53655c;
+  --line: #cfd9d1;
+  --accent: #0e5a62;
+  --accent-ink: #ffffff;
+  --go: #1b6d3f;
+  --go-bg: #dcefe3;
+  --warn: #86550a;
+  --warn-bg: #fbeccb;
+  --stop: #b3261e;
+  --stop-bg: #f8dcd9;
+  --info-bg: #e3ecee;
+  --sign: #f2c200;
+  --sign-ink: #17130a;
+  --font-display: 'Barlow Semi Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1a15;
+    --surface: #15251e;
+    --ink: #e6efe9;
+    --muted: #9db0a5;
+    --line: #2a3d33;
+    --accent: #6cc7d0;
+    --accent-ink: #062a2e;
+    --go: #7fdca6;
+    --go-bg: #173a2a;
+    --warn: #f0be5a;
+    --warn-bg: #3a2d0e;
+    --stop: #ff9a90;
+    --stop-bg: #411b18;
+    --info-bg: #1b2f33;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1a15;
+  --surface: #15251e;
+  --ink: #e6efe9;
+  --muted: #9db0a5;
+  --line: #2a3d33;
+  --accent: #6cc7d0;
+  --accent-ink: #062a2e;
+  --go: #7fdca6;
+  --go-bg: #173a2a;
+  --warn: #f0be5a;
+  --warn-bg: #3a2d0e;
+  --stop: #ff9a90;
+  --stop-bg: #411b18;
+  --info-bg: #1b2f33;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-block: 0 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+.sign {
+  background: var(--sign);
+  color: var(--sign-ink);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  padding-bottom: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 4px solid var(--sign-ink);
+}
+.sign h1 { font-size: 34px; line-height: 1; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.sign p { margin: 4px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
+.lang { display: flex; border: 2px solid var(--sign-ink); border-radius: 6px; overflow: hidden; flex: none; }
+.lang button { font: 600 13px var(--font-display); letter-spacing: 0.05em; background: transparent; color: var(--sign-ink); border: 0; padding: 6px 10px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--sign-ink); color: var(--sign); }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.panel { margin-top: 18px; display: grid; gap: 14px; }
+.label { font: 600 12px var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg3 button { font-size: 15px; padding-left: 4px; padding-right: 4px; }
+.seg button, .digits button, .today {
+  font: 600 16px var(--font-display);
+  letter-spacing: 0.02em;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 8px;
+  cursor: pointer;
+  min-height: 46px;
+}
+.seg button[aria-pressed="true"], .digits button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+input[type="date"], input[type="time"], input[type="text"] {
+  width: 100%; min-width: 0; font: 500 16px var(--font-body); background: var(--surface); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 8px; padding: 10px 8px; min-height: 46px;
+}
+.digits { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.digits button { padding: 8px 0; font-size: 18px; }
+
+.banner { margin-top: 20px; border-radius: 10px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; }
+.banner h2 { font-size: 24px; line-height: 1.1; }
+.banner p { margin: 3px 0 0; font-size: 14px; }
+.banner.go { background: var(--go-bg); color: var(--go); }
+.banner.warn { background: var(--warn-bg); color: var(--warn); }
+.banner.stop { background: var(--stop-bg); color: var(--stop); }
+.banner .ico { font: 700 30px var(--font-display); flex: none; width: 44px; text-align: center; line-height: 1.1; }
+.banner p, .banner h2 { color: inherit; }
+.banner .when { font-weight: 600; }
+
+.cards { margin-top: 14px; display: grid; gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.card h3 { font-size: 20px; font-weight: 600; }
+.card p { margin: 6px 0 0; }
+.card .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.pill { font: 600 13px var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.pill.go { background: var(--go-bg); color: var(--go); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.stop { background: var(--stop-bg); color: var(--stop); }
+.pill.info { background: var(--info-bg); color: var(--accent); }
+
+h2.sec { font-size: 22px; margin: 28px 0 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.lead { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+
+.spine { list-style: none; margin: 14px 0 0; padding: 0; position: relative; }
+.spine::before { content: ""; position: absolute; left: 33px; top: 12px; bottom: 12px; width: 4px; background: repeating-linear-gradient(to bottom, var(--ink) 0 10px, transparent 10px 18px); opacity: 0.35; }
+.stop { position: relative; display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 10px; padding: 8px 0 14px; }
+.stop .k { font: 700 15px var(--font-display); letter-spacing: 0.04em; text-align: center; align-self: start; z-index: 1; }
+.stop .k span { display: block; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 3px 4px; }
+.stop.crit .k span { background: var(--stop); color: var(--surface); }
+.stop.wk .k span { background: var(--warn); color: var(--surface); }
+.stop .today { color: var(--ink); font-weight: 600; }
+.stop h3 { font-size: 18px; font-weight: 600; }
+.stop p { margin: 2px 0 6px; font-size: 14px; color: var(--muted); }
+
+
+.pp { margin-top: 12px; display: grid; gap: 8px; }
+.pp > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+.pp b { font-family: var(--font-display); font-size: 16px; display: block; }
+.pp p { margin: 4px 0 0; }
+.pp .sub { color: var(--muted); font-size: 12px; }
+.pp details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.pp summary { cursor: pointer; font: 600 15px var(--font-display); color: var(--accent); }
+.pp details > div { background: none; border: 0; padding: 8px 0 0; }
+.pp .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pp a.chip { padding: 5px 12px; font-size: 14px; }
+.disc { margin-top: 16px; border-left: 4px solid var(--warn); background: var(--warn-bg); color: var(--ink); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.disc b { font-family: var(--font-display); font-size: 15px; }
+.rs { margin-top: 20px; }
+.rs h2 { font: 700 22px var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rs h2 small { font: 500 12px var(--font-body); text-transform: none; letter-spacing: 0; color: var(--muted); }
+.rs .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.rs a.t { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px 8px; border-radius: 10px; text-decoration: none; color: var(--ink); text-align: center; min-width: 0; border: 2px solid transparent; }
+.rs a.t.dry { background: var(--go-bg); }
+.rs a.t.maybe { background: var(--warn-bg); }
+.rs a.t.wet { background: var(--stop-bg); }
+.rs a.t.crit { border-color: var(--stop); }
+.rs a.t svg { width: 34px; height: 34px; }
+.rs a.t.dry svg { color: var(--go); } .rs a.t.maybe svg { color: var(--warn); } .rs a.t.wet svg { color: var(--stop); }
+.rs a.t b { font: 700 13px var(--font-display); line-height: 1.1; overflow-wrap: anywhere; }
+.rs a.t .w { font: 600 12px var(--font-body); line-height: 1.15; }
+.rs a.t .p { font: 500 11px var(--font-body); color: var(--muted); }
+.rs p.f { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.rs p.f a { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.rs.old a.t { opacity: 0.75; }
+.snap { margin-top: 20px; border-radius: 10px; padding: 14px 16px; background: var(--warn-bg); color: var(--ink); }
+.snap.fresh { background: var(--go-bg); }
+.snap header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.snap h2 { font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.snap ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.snap details.how { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.snap details.how summary { cursor: pointer; font: 600 14px var(--font-display); letter-spacing: 0.02em; color: var(--accent); }
+.snap details.how ul { margin-top: 8px; }
+.snap li b { font-family: var(--font-display); font-size: 16px; }
+.snap li a { color: var(--accent); font-weight: 600; }
+.snap p { margin: 10px 0 0; font-size: 14px; }
+.snap .sub { color: var(--muted); font-size: 12px; }
+.snap .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.snap a.chip { padding: 5px 12px; font-size: 14px; }
+.more summary { cursor: pointer; font: 600 15px var(--font-display); color: var(--accent); padding: 8px 0; }
+.strip { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.strip .sh { font: 600 14px var(--font-display); letter-spacing: 0.02em; }
+.strip .bar { position: relative; height: 14px; margin-top: 8px; border-radius: 7px; background: var(--go-bg); border: 1px solid var(--line); overflow: hidden; }
+.strip .seg { position: absolute; top: 0; bottom: 0; display: block; }
+.strip .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.strip ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.strip .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.plines { padding-block: 6px; }
+.pline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 0; border-top: 1px solid var(--line); }
+.pline:first-child { border-top: 0; }
+.pline b { font: 600 19px var(--font-display); min-width: 8.2rem; }
+.pline .d { flex-basis: 100%; font-size: 14px; color: var(--muted); }
+.steps { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: st; }
+.steps li { counter-increment: st; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 10px 46px; position: relative; }
+.steps li::before { content: counter(st); position: absolute; left: 12px; top: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 14px var(--font-display); display: grid; place-items: center; }
+.timebox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px; }
+.ampm { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ampm button { font: 600 16px var(--font-display); background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; cursor: pointer; min-height: 46px; }
+.ampm button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+select { font: 500 16px var(--font-body); background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; padding: 10px 8px; min-height: 46px; width: 100%; min-width: 0; }
+.srcs { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.srcs a { color: var(--accent); font-weight: 600; }
+.srcbar { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.srcbar span { font: 600 12px var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.srcbar a.chip { padding: 5px 12px; font-size: 14px; }
+.plate-h { font: 700 22px var(--font-display); margin: 18px 0 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tolls { display: grid; gap: 8px; margin-top: 10px; }
+.toll { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.toll b { font: 600 18px var(--font-display); display: block; }
+.toll .n { font-size: 13px; color: var(--muted); }
+.toll .price { font: 700 24px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+a.chip { font: 600 15px var(--font-display); letter-spacing: 0.03em; text-decoration: none; color: var(--accent); border: 2px solid var(--accent); border-radius: 999px; padding: 8px 16px; display: inline-block; }
+a.chip.solid { background: var(--accent); color: var(--accent-ink); }
+.sources { display: grid; gap: 8px; margin-top: 10px; }
+.sources a { display: block; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.sources a b { font: 600 17px var(--font-display); color: var(--accent); display: block; }
+.sources a span { font-size: 13px; color: var(--muted); }
+.notes { margin-top: 26px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+.notes p { margin: 0 0 8px; }
+@media (max-width: 380px) { .sign h1 { font-size: 28px; } .digits button { font-size: 16px; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="sign">
+    <div>
+      <h1>Vía al Llano</h1>
+      <p id="h-sub"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" id="l-es" aria-pressed="true">ES</button>
+      <button type="button" id="l-en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div>
+      <span class="label" id="lb-dir"></span>
+      <div class="seg" role="group">
+        <button type="button" id="d-bv" aria-pressed="true"></button>
+        <button type="button" id="d-vb" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label class="label" for="date" id="lb-date"></label>
+        <input type="date" id="date">
+      </div>
+      <button type="button" class="today" id="today"></button>
+    </div>
+    <div>
+      <span class="label" id="lb-time"></span>
+      <div class="timebox" role="group" aria-labelledby="lb-time">
+        <select id="hh" aria-label="Hora"></select>
+        <select id="mm" aria-label="Minutos"></select>
+        <div class="ampm"><button type="button" id="am" aria-pressed="false">AM</button><button type="button" id="pm" aria-pressed="true">PM</button></div>
+      </div>
+    </div>
+    <div>
+      <span class="label" id="lb-plate"></span>
+      <div class="digits" id="digits" role="group"></div>
+    </div>
+    <div>
+      <span class="label" id="lb-fuel"></span>
+      <div class="seg seg3" role="group" aria-labelledby="lb-fuel">
+        <button type="button" id="fu-gas" aria-pressed="true"></button>
+        <button type="button" id="fu-hyb" aria-pressed="false"></button>
+        <button type="button" id="fu-ev" aria-pressed="false"></button>
+      </div>
+    </div>
+    <div>
+      <label class="label" for="addr" id="lb-addr"></label>
+      <input type="text" id="addr" autocomplete="street-address" maxlength="120">
+    </div>
+  </div>
+
+  <div id="disc"></div>
+
+  <div id="rainstrip"></div>
+
+  <div id="snap"></div>
+
+  <div id="out" aria-live="polite"></div>
+  <div id="ppnotes"></div>
+
+  <h2 class="sec" id="s-nav"></h2>
+  <p class="lead" id="s-nav-lead"></p>
+  <div class="nav" id="nav"></div>
+
+  <h2 class="sec" id="s-toll"></h2>
+  <p class="lead" id="s-toll-lead"></p>
+  <div class="tolls" id="tolls"></div>
+
+  <h2 class="sec" id="s-road"></h2>
+  <p class="lead" id="s-road-lead"></p>
+  <div class="sources" id="sources"></div>
+
+  <h2 class="sec" id="s-alert"></h2>
+  <ol class="steps" id="alert"></ol>
+
+  <h2 class="sec" id="s-spine"></h2>
+  <p class="lead" id="s-spine-lead"></p>
+  <ol class="spine" id="spine"></ol>
+
+  <h2 class="sec" id="s-fb" hidden></h2>
+  <p class="lead" id="s-fb-lead" hidden></p>
+  <div class="nav" id="fb" hidden></div>
+
+  <div class="notes" id="notes"></div>
+</div>
+
+<script>
+(function () {
+  var HOL = {
+    '2026-01-01':1,'2026-01-12':1,'2026-03-23':1,'2026-04-02':1,'2026-04-03':1,'2026-05-01':1,'2026-05-18':1,
+    '2026-06-08':1,'2026-06-15':1,'2026-06-29':1,'2026-07-20':1,'2026-08-07':1,'2026-08-17':1,'2026-10-12':1,
+    '2026-11-02':1,'2026-11-16':1,'2026-12-08':1,'2026-12-25':1
+  };
+  var VVC_FROM = '2026-01-26', VVC_TO = '2026-12-22';
+  var VVC_DIGITS = { 1: [5,6], 2: [7,8], 3: [9,0], 4: [1,2], 5: [3,4] };
+  var VVC_WIN = [[6.5, 9.5], [17, 20]];
+  var BOG_WIN = [[6, 21]];
+  var DRIVE_MIN = 2.5, DRIVE_MAX = 3.5;
+
+  var BOG = { n: 'Bogotá', lat: 4.711, lon: -74.0721 };
+  var VVC = { n: 'Villavicencio', lat: 4.142, lon: -73.6266 };
+  var RAIN = [
+    { n: 'Bogotá', lat: 4.711, lon: -74.0721, es: 'Salida o llegada.', en: 'Start or end of the trip.' },
+    { n: 'Chipaque', lat: 4.4425, lon: -74.0444, es: 'Primer tramo de montaña. Si llueve aquí, sigue mirando hacia Guayabetal.', en: 'First mountain stretch. If it rains here, keep watching toward Guayabetal.' },
+    { n: 'Puente Quetame', lat: 4.33, lon: -73.86, es: 'Tramo entre Chipaque y Guayabetal.', en: 'Stretch between Chipaque and Guayabetal.' },
+    { n: 'Guayabetal', lat: 4.2147, lon: -73.8156, crit: true, es: 'Zona de derrumbes. Lluvia fuerte aquí puede cerrar la vía por prevención.', en: 'Landslide zone. Heavy rain here can close the road as a precaution.' },
+    { n: 'Villavicencio', lat: 4.142, lon: -73.6266, es: 'Salida o llegada.', en: 'Start or end of the trip.' }
+  ];
+
+  // Paste the public Google Form link here to show the feedback section. Empty keeps the section hidden.
+  var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfeyBFX8C6LRB17pTYl7rSh690ve4gd1-NmgpytcqIm9wU4Bg/viewform';
+
+  var needPP = false;
+  var state = { lang: 'es', dir: 'bv', date: '', time: '', digits: [5, 6], fuel: 'gas' };
+  try {
+    var sf = localStorage.getItem('vll-fuel');
+    if (sf === 'gas' || sf === 'hyb' || sf === 'ev') state.fuel = sf;
+    var sd = localStorage.getItem('vll-digits');
+    if (sd && /^[0-9](,[0-9])*$/.test(sd)) state.digits = sd.split(',').map(Number);
+    var sl = localStorage.getItem('vll-lang');
+    if (sl === 'es' || sl === 'en') state.lang = sl;
+  } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function tt(es, en) { return state.lang === 'es' ? es : en; }
+  function save() { try { localStorage.setItem('vll-digits', state.digits.join(',')); localStorage.setItem('vll-fuel', state.fuel); localStorage.setItem('vll-lang', state.lang); } catch (e) {} }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function bogotaNow() {
+    var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    return { date: o.year + '-' + o.month + '-' + o.day, time: o.hour + ':' + o.minute };
+  }
+  function parse(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function iso(d) { return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function addDays(d, n) { return new Date(d.getTime() + n * 86400000); }
+  function isHol(d) { return !!HOL[iso(d)]; }
+  function timeNum(s) { var p = (s || '12:00').split(':'); return (+p[0]) + (+p[1]) / 60; }
+
+  function hm(h) {
+    var hh = Math.floor(h + 1e-9), mm = Math.round((h - hh) * 60);
+    if (mm === 60) { hh += 1; mm = 0; }
+    var h12 = ((hh % 24 + 11) % 12) + 1;
+    var pm = (hh % 24) >= 12;
+    return h12 + ':' + pad(mm) + (state.lang === 'es' ? (pm ? ' p. m.' : ' a. m.') : (pm ? ' pm' : ' am'));
+  }
+
+  function inside(x, w) { return x >= w[0] && x < w[1]; }
+  function insideAny(x, wins) { for (var i = 0; i < wins.length; i++) if (inside(x, wins[i])) return true; return false; }
+  // arrival range [a1, a2] against restricted windows: 'full', 'partial' or 'none'
+  function arrStatus(a1, a2, wins) {
+    var res = 'none';
+    for (var i = 0; i < wins.length; i++) {
+      var w = wins[i];
+      if (a1 >= w[0] && a2 <= w[1]) return 'full';
+      if (a1 < w[1] && w[0] < a2) res = 'partial';
+    }
+    return res;
+  }
+
+  function dayKind(d) {
+    var dow = d.getUTCDay(), hol = isHol(d);
+    if (hol && dow === 1) return 'last';
+    if (dow === 0 && isHol(addDays(d, -2))) return 'last';
+    if (dow === 5 && (hol || isHol(addDays(d, 3)))) return 'first';
+    if (dow === 6 && (isHol(addDays(d, 2)) || isHol(addDays(d, -1)))) return 'mid';
+    if (dow === 0 && isHol(addDays(d, 1))) return 'mid';
+    if (hol && dow >= 2 && dow <= 4) return 'midweek';
+    if (dow === 0) return 'sunday';
+    return 'plain';
+  }
+
+  function pill(cls, txt) { return '<span class="pill ' + cls + '">' + txt + '</span>'; }
+  function card(title, pl, body, sub, links) {
+    return '<article class="card"><header><h3>' + title + '</h3>' + pl + '</header>' +
+      (sub ? '<div class="sub">' + sub + '</div>' : '') + '<p>' + body + '</p>' + (links ? srcLinks(links) : '') + '</article>';
+  }
+  var rank = { go: 0, info: 0, warn: 1, stop: 2 };
+
+  var SRC_BOG = [['bogota.gov.co', 'https://bogota.gov.co/mi-ciudad/movilidad']];
+  var SRC_VVC = [['pyphoy.com', 'https://www.pyphoy.com/'], ['villavicencio.gov.co', 'https://www.villavicencio.gov.co/']];
+  var SRC_REV = [['@CoviandinaSAS', 'https://x.com/CoviandinaSAS'], ['coviandina.com', 'https://coviandina.com/noticias']];
+  function srcLinks(arr) {
+    return '<div class="srcs">' + tt('Fuente', 'Source') + ': ' + arr.map(function (s) {
+      return '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + '</a>';
+    }).join(' · ') + '</div>';
+  }
+
+  function line(city, cls, label, detail) {
+    return '<div class="pline"><b>' + city + '</b>' + pill(cls, label) + (detail ? '<span class="d">' + detail + '</span>' : '') + '</div>';
+  }
+
+  function plateBlock(dig, c) {
+    var rows = [], worst = 'go';
+    function bump(x) { if (rank[x] > rank[worst]) worst = x; }
+    var bv = c.bv, t = c.t, a1 = c.a1, a2 = c.a2, weekday = c.weekday, odd = c.odd, dow = c.dow;
+
+    // Bogotá
+    var bogGroup = dig === 0 || dig >= 6;
+    var bogRestricted = weekday && (odd ? bogGroup : !bogGroup);
+    var BOGN = 'Bogotá';
+    if (state.fuel !== 'gas' && weekday && bogRestricted) rows.push(line(BOGN, 'go', tt('Exento', 'Exempt'), state.fuel === 'hyb'
+      ? tt('Los híbridos no tienen pico y placa si el carro está registrado en la plataforma de la Secretaría de Movilidad (garantizado hasta fines de 2027).', 'Hybrids are exempt if the car is registered on the Mobility Secretariat platform (guaranteed through the end of 2027).')
+      : tt('Los eléctricos no tienen pico y placa si el carro está registrado en la plataforma de la Secretaría de Movilidad.', 'Electric cars are exempt if registered on the Mobility Secretariat platform.')));
+    else if (!weekday) rows.push(line(BOGN, 'go', tt('Sin pico y placa', 'No pico y placa')));
+    else if (!bogRestricted) rows.push(line(BOGN, 'go', tt('Puedes circular', 'You can drive')));
+    else if (bv) {
+      if (insideAny(t, BOG_WIN)) { rows.push(line(BOGN, 'stop', tt('Restringido', 'Restricted'), tt('Sal antes de las 6:00 a. m. o después de las 9:00 p. m.', 'Leave before 6:00 am or after 9:00 pm.'))); bump('stop'); }
+      else rows.push(line(BOGN, 'go', tt('Sales libre', 'Clear to leave'), tt('Restringida hoy de 6:00 a. m. a 9:00 p. m., pero sales fuera del horario.', 'Restricted today 6:00 am to 9:00 pm, but you leave outside the hours.')));
+    } else {
+      var st = arrStatus(a1, a2, BOG_WIN);
+      if (st === 'full') { rows.push(line(BOGN, 'stop', tt('Restringido', 'Restricted'), tt('Llegas antes de las 9:00 p. m. Llega después de esa hora o ve a un parqueadero.', 'You arrive before 9:00 pm. Arrive after that or go to a parking lot.'))); bump('stop'); }
+      else if (st === 'partial') { rows.push(line(BOGN, 'warn', tt('En el límite', 'At the limit'), tt('El horario termina a las 9:00 p. m.', 'The hours end at 9:00 pm.'))); bump('warn'); }
+      else rows.push(line(BOGN, 'go', tt('Llegas libre', 'Clear to arrive')));
+    }
+
+    // Villavicencio
+    var VN = 'Villavicencio';
+    var inRange = state.date >= VVC_FROM && state.date <= VVC_TO;
+    if (!weekday) rows.push(line(VN, 'go', tt('Sin pico y placa', 'No pico y placa')));
+    else if (!inRange) { rows.push(line(VN, 'warn', tt('Verifica', 'Check'), tt('La rotación cargada es la de 2026, hasta el 22 de diciembre.', 'The rotation loaded is the 2026 one, until 22 December.'))); bump('warn'); }
+    else {
+      var pair = VVC_DIGITS[dow];
+      if (state.fuel === 'ev' && pair.indexOf(dig) >= 0) rows.push(line(VN, 'go', tt('Exento', 'Exempt'), tt('Los eléctricos y de cero emisiones no tienen pico y placa en Villavicencio.', 'Electric and zero-emission cars are exempt in Villavicencio.')));
+      else if (pair.indexOf(dig) < 0) rows.push(line(VN, 'go', tt('Puedes circular', 'You can drive')));
+      else if (!bv) {
+        if (insideAny(t, VVC_WIN)) { rows.push(line(VN, 'stop', tt('Restringido', 'Restricted'), tt('Sal fuera de 6:30–9:30 a. m. y 5:00–8:00 p. m., o usa la vía periférica.', 'Leave outside 6:30–9:30 am and 5:00–8:00 pm, or use the peripheral road.'))); bump('stop'); }
+        else rows.push(line(VN, 'go', tt('Sales libre', 'Clear to leave'), tt('Restringida hoy 6:30–9:30 a. m. y 5:00–8:00 p. m., pero sales fuera de esas horas.', 'Restricted today 6:30–9:30 am and 5:00–8:00 pm, but you leave outside those hours.')));
+      } else {
+        var sv = arrStatus(a1, a2, VVC_WIN);
+        if (sv === 'full') { rows.push(line(VN, 'stop', tt('Restringido', 'Restricted'), tt('Llegas en una franja. Espera fuera de la ciudad o usa la vía periférica.', 'You arrive in a window. Wait outside the city or use the peripheral road.'))); bump('stop'); }
+        else if (sv === 'partial') { rows.push(line(VN, 'warn', tt('En el límite', 'At the limit'), tt('Cerca de una franja (6:30–9:30 a. m. o 5:00–8:00 p. m.).', 'Close to a window (6:30–9:30 am or 5:00–8:00 pm).'))); bump('warn'); }
+        else rows.push(line(VN, 'go', tt('Llegas libre', 'Clear to arrive')));
+      }
+      if (state.fuel === 'hyb' && pair.indexOf(dig) >= 0) rows.push(line(VN, 'warn', tt('Híbrido: confirma', 'Hybrid: confirm'), tt('La lista oficial solo menciona eléctricos y cero emisiones. No encontré exención para híbridos; confírmalo con Movilidad de Villavicencio.', 'The official list only mentions electric and zero-emission cars. I found no hybrid exemption; confirm with Villavicencio Mobility.')));
+    }
+
+    // Regional, return day, entering Bogotá
+    if (c.kind === 'last' && !bv) {
+      var rw = (dig % 2 === 0) ? [[16, 20]] : [[12, 16]];
+      var sr = arrStatus(a1, a2, rw);
+      var cls = sr === 'full' ? 'stop' : (sr === 'partial' ? 'warn' : 'go');
+      var lbl = sr === 'full' ? tt('Hora prohibida', 'Blocked hour') : (sr === 'partial' ? tt('En el límite', 'At the limit') : tt('Llegas libre', 'Clear to arrive'));
+      rows.push(line(tt('Entrada a Bogotá', 'Entering Bogotá'), cls, lbl, tt('Con placa ' + dig + ' evita llegar entre ' + hm(rw[0][0]) + ' y ' + hm(rw[0][1]) + '.', 'With plate ' + dig + ' avoid arriving between ' + hm(rw[0][0]) + ' and ' + hm(rw[0][1]) + '.')));
+      bump(cls);
+    }
+    var card = '<article class="card plines">' + rows.join('') + '</article>';
+    return { cards: [card], worst: worst, pp: /class="pill (stop|warn)"/.test(rows[0]) };
+  }
+
+  function commonBlock(c) {
+    var cards = [], worst = 'go';
+    function bump(x) { if (rank[x] > rank[worst]) worst = x; }
+    var bv = c.bv, t = c.t, kind = c.kind;
+    if (kind === 'sunday' || kind === 'plain') return { cards: [], worst: 'go' };
+    var rt = tt('Reversible y festivos', 'One-way (reversible) and holidays');
+    if (kind === 'last') {
+      if (bv) {
+        var blocked = t >= 13 && t < 22;
+        cards.push(card(rt, pill(blocked ? 'stop' : 'warn', blocked ? tt('Vía cerrada a esa hora', 'Closed at that hour') : tt('Cuidado con la hora', 'Mind the time')),
+          tt('Último día de puente. Lo típico: a la 1:00 p. m. cierran El Uval hacia Villavicencio y de 3:00 a 10:00 p. m. toda la vía va en un solo sentido, hacia Bogotá. ' + (blocked ? 'A las ' + hm(t) + ' no podrás salir por esa vía. Sal antes de la 1:00 p. m. o después de las 10:00 p. m.' : 'Pasa El Uval antes de la 1:00 p. m. o sal después de las 10:00 p. m.'),
+             'Last day of a long weekend. Typical pattern: El Uval closes toward Villavicencio at 1:00 pm, and from 3:00 to 10:00 pm the whole road runs one way, toward Bogotá. ' + (blocked ? 'At ' + hm(t) + ' you will not be able to leave by this road. Leave before 1:00 pm or after 10:00 pm.' : 'Pass El Uval before 1:00 pm or leave after 10:00 pm.')),
+          tt('Horario típico, sin confirmar. Revisa la fuente.', 'Typical hours, unconfirmed. Check the source.'), SRC_REV));
+        bump(blocked ? 'stop' : 'warn');
+      } else {
+        cards.push(card(rt, pill('warn', tt('Sentido a favor', 'With the flow')),
+          tt('Último día de puente. Lo típico: de 3:00 a 10:00 p. m. toda la vía va hacia Bogotá. Tienes el sentido a favor, pero con mucho tráfico.', 'Last day of a long weekend. Typical pattern: from 3:00 to 10:00 pm the whole road runs toward Bogotá. You have the right direction, but expect heavy traffic.'),
+          tt('Horario típico, sin confirmar. Revisa la fuente.', 'Typical hours, unconfirmed. Check the source.'), SRC_REV));
+        bump('warn');
+      }
+    } else if (kind === 'first') {
+      cards.push(card(rt, pill('warn', tt('Posible', 'Possible')), tt('Primer día de puente: puede haber reversible hacia Villavicencio y mucho tráfico saliendo de Bogotá. Confirma el plan del día con Coviandina.', 'First day of a long weekend: a reversible toward Villavicencio is possible, with heavy traffic leaving Bogotá. Confirm the day plan with Coviandina.'), '', SRC_REV));
+      bump('warn');
+    } else if (kind === 'mid') {
+      cards.push(card(rt, pill('info', tt('Puente', 'Long weekend')), tt('Día intermedio de puente: tráfico alto. Reversible poco probable, pero confirma.', 'Middle day of a long weekend: heavy traffic. Reversible unlikely, but confirm.'), '', SRC_REV));
+    } else if (kind === 'midweek') {
+      cards.push(card(rt, pill('warn', tt('Festivo', 'Holiday')), tt('Festivo entre semana: más tráfico la tarde anterior y el mismo día. No es puente oficial.', 'Midweek holiday: heavier traffic the afternoon before and the day itself. Not an official long weekend.'), '', SRC_REV));
+      bump('warn');
+    } else if (kind === 'sunday') {
+      cards.push(card(rt, pill('info', tt('Domingo', 'Sunday')), tt('Un domingo normal casi nunca tiene reversible. Hay más tráfico hacia Bogotá en la tarde.', 'An ordinary Sunday rarely has a reversible. Expect more traffic toward Bogotá in the afternoon.'), '', SRC_REV));
+    }
+    return { cards: cards, worst: worst };
+  }
+
+  function render() {
+    renderRain();
+    var d = parse(state.date), dow = d.getUTCDay(), hol = isHol(d);
+    var bv = state.dir === 'bv';
+    var t = timeNum(state.time), a1 = t + DRIVE_MIN, a2 = t + DRIVE_MAX;
+    var c = { d: d, dow: dow, hol: hol, odd: d.getUTCDate() % 2 === 1, kind: dayKind(d), weekday: dow >= 1 && dow <= 5 && !hol, bv: bv, t: t, a1: a1, a2: a2, arrTxt: hm(a1) + ' – ' + hm(a2) };
+    var plates = state.digits.slice().sort(function (a, b) { return a - b; });
+    var blocks = plates.map(function (g) { return plateBlock(g, c); });
+    var common = commonBlock(c);
+    var worst = common.worst;
+    blocks.forEach(function (b) { if (rank[b.worst] > rank[worst]) worst = b.worst; });
+    var multi = plates.length > 1;
+    var label = plates.join(tt(' y ', ' and '));
+    var who = multi ? tt('las placas ' + label, 'plates ' + label) : tt('la placa ' + label, 'plate ' + label);
+
+    var bannerTxt = {
+      go: [tt('Reglas OK', 'Rules OK'), tt('Con ' + who + ' no hay restricciones en este viaje. Falta mirar el estado de la vía y la lluvia.', 'With ' + who + ' no restrictions apply to this trip. Still check the road status and rain.'), '✓'],
+      warn: [tt('Ojo con las reglas', 'Watch the rules'), tt('Hay algo que cuidar en este viaje. Lee las tarjetas. Falta mirar el estado de la vía y la lluvia.', 'Something needs care on this trip. Read the cards. Still check the road status and rain.'), '!'],
+      stop: [tt('Plan con restricción', 'Restricted plan'), tt('A esta hora y en esta dirección hay una restricción fuerte. Lee las tarjetas antes de salir.', 'At this hour and direction there is a hard restriction. Read the cards before you leave.'), '✕']
+    }[worst];
+    var wordOf = { go: tt('OK', 'OK'), warn: tt('ojo', 'careful'), stop: tt('restringido', 'restricted') };
+
+    var dateFmt = new Intl.DateTimeFormat(state.lang === 'es' ? 'es-CO' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d);
+    var holNote = hol ? ' · ' + tt('festivo', 'holiday') : '';
+    var calNote = d.getUTCFullYear() !== 2026 ? '<p class="lead" style="margin-top:10px">' + tt('El calendario de festivos cargado es el de 2026. Para otras fechas revisa si es festivo.', 'The holiday calendar loaded is 2026 only. For other dates, check whether it is a holiday.') + '</p>' : '';
+    var perPlate = multi ? '<p>' + plates.map(function (g, i) { return tt('Placa ', 'Plate ') + g + ': <b>' + wordOf[blocks[i].worst] + '</b>'; }).join(' · ') + '</p>' : '';
+
+    var html = '<div class="banner ' + worst + '"><div class="ico" aria-hidden="true">' + bannerTxt[2] + '</div><div><h2>' + bannerTxt[0] + '</h2>' +
+      '<p class="when">' + (bv ? 'Bogotá → Villavicencio' : 'Villavicencio → Bogotá') + ' · ' + dateFmt + holNote + '</p>' +
+      '<p class="when">' + tt('Sales a las ', 'Leave at ') + hm(t) + tt(' · llegas entre ', ' · arrive between ') + c.arrTxt + '</p>' +
+      perPlate + '<p>' + bannerTxt[1] + '</p></div></div>' + calNote;
+    needPP = blocks.some(function (b) { return b.pp; });
+    if (needPP) html += '<div class="pp">' + ppBogHtml() + '</div>';
+    blocks.forEach(function (b, i) {
+      if (multi) html += '<h3 class="plate-h">' + tt('Placa ', 'Plate ') + plates[i] + ' ' + pill(b.worst === 'go' ? 'go' : b.worst, wordOf[b.worst]) + '</h3>';
+      html += '<div class="cards">' + b.cards.join('') + '</div>';
+    });
+    html += '<div class="cards">' + common.cards.join('') + '</div>';
+    $('out').innerHTML = html;
+    renderPP();
+  }
+
+  var TOLLS = [
+    { n: 'Boquerón', price: 20800, es: 'Cerca de la salida de Bogotá. Las estaciones I y II cobran lo mismo.', en: 'Near the Bogotá exit. Stations I and II charge the same.' },
+    { n: 'Naranjal', price: 17800, es: 'Antes conocido como Puente Quetame.', en: 'Formerly known as Puente Quetame.' },
+    { n: 'Pipiral', price: 29100, es: 'Lado de Villavicencio.', en: 'Villavicencio side.' }
+  ];
+  function money(n) { return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+  function destPlace() { return state.dir === 'bv' ? VVC : BOG; }
+  function wazeAppUrl() {
+    var p = destPlace();
+    var a = ($('addr').value || '').trim();
+    if (a) return 'waze://?q=' + encodeURIComponent(a + ', ' + p.n + ', Colombia') + '&navigate=yes';
+    return 'waze://?ll=' + p.lat + ',' + p.lon + '&navigate=yes';
+  }
+  function wazeUrl() {
+    var p = destPlace();
+    var a = ($('addr').value || '').trim();
+    if (a) return 'https://waze.com/ul?q=' + encodeURIComponent(a + ', ' + p.n + ', Colombia') + '&navigate=yes';
+    return 'https://waze.com/ul?ll=' + p.lat + '%2C' + p.lon + '&navigate=yes&zoom=12';
+  }
+  function gmapsUrl() {
+    var p = destPlace();
+    var a = ($('addr').value || '').trim();
+    var dest = a ? encodeURIComponent(a + ', ' + p.n + ', Colombia') : p.lat + '%2C' + p.lon;
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + dest + '&travelmode=driving';
+  }
+  function renderNav() {
+    var p = destPlace();
+    var a = ($('addr').value || '').trim();
+    var what = a ? tt('tu dirección en ' + p.n, 'your address in ' + p.n) : tt('el centro de ' + p.n, 'central ' + p.n);
+    $('s-nav-lead').textContent = tt('Abre la ruta hacia ' + what + ' en Waze o Google Maps. Los reportes en vivo de la comunidad de Waze (derrumbes, accidentes, filas) los ves dentro de Waze; esta página no los lee. Si el botón no abre la app, abre esta página en Chrome o Safari, o usa el enlace web.', 'Open the route to ' + what + ' in Waze or Google Maps. Waze’s live community reports (landslides, crashes, queues) show inside Waze; this page does not read them. If the button does not open the app, open this page in Chrome or Safari, or use the web link.');
+    $('nav').innerHTML =
+      '<a class="chip solid" target="_blank" rel="noopener" href="' + wazeUrl() + '">' + tt('Abrir en Waze', 'Open in Waze') + '</a>' +
+      '<a class="chip" target="_blank" rel="noopener" href="' + gmapsUrl() + '">Google Maps</a>' +
+      '<a class="chip" href="' + wazeAppUrl() + '">' + tt('Waze (plan B)', 'Waze (plan B)') + '</a>' +
+      '<a class="chip solid" target="_blank" rel="noopener" href="https://www.waze.com/live-map?zoom=10&lat=4.33&lon=-73.86">' + tt('Mapa en vivo Waze (vía)', 'Waze live map (road)') + '</a>' +
+      '<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/maps/@4.33,-73.86,10z/data=!5m1!1e1">' + tt('Google Maps con tráfico', 'Google Maps with traffic') + '</a>';
+  }
+  function windyUrl(p) { return 'https://www.windy.com/?rain,' + p.lat + ',' + p.lon + ',10'; }
+
+  // Reports found by Claude at checkedAt. The page cannot read X or the news by itself, so this block is refreshed by republishing.
+  var SNAP = {
+    checkedAt: '2026-12-05T17:10:00-05:00',
+    items: [{
+      at: '2026-12-05T16:35:00-05:00',
+      kind: 'lane',
+      es: 'Reducción de carril K17+500–K18+300 y K43+250 (Pte Quetame), paso bidireccional K18+300–K18+900, cierre de carril K36+500, paso a un carril en el túnel Quebradablanca y K69+350. Tiempo seco, flujo moderado. No reporta cierre total.',
+      en: 'Lane reduction at K17+500–K18+300 and K43+250 (Pte Quetame), two-way passage K18+300–K18+900, lane closed at K36+500, one lane in the Quebradablanca tunnel and at K69+350. Dry, moderate flow. No full closure reported.',
+      src: 'Coviandina en X (4:35 p. m.)',
+      url: 'https://x.com/CoviandinaSAS',
+      pts: [{ k1: 17.5, k2: 18.3, t: 'lane' }, { k1: 18.3, k2: 18.9, t: 'two' }, { k1: 36.5, k2: 36.5, t: 'closed' }, { k1: 43.25, k2: 43.25, t: 'lane' }, { k1: 69.35, k2: 69.35, t: 'one' }],
+      extra: { es: 'Túnel Quebradablanca: paso a un carril (el reporte no da el K).', en: 'Quebradablanca tunnel: one lane (the report gives no K).' }
+    }]
+  };
+  var REV = { es: 'Sin reversible este fin de semana (5–6 dic): no es puente festivo. Fuente: aviso de Coviandina del 3 dic. Los cambios del día salen en X.', en: 'No reversible this weekend (5–6 Dec): not a holiday bridge. Source: Coviandina notice of 3 Dec. Day-of changes appear on X.', url: 'https://coviandina.com/noticias' };
+  function ageTxt(ms) {
+    var m = Math.max(0, Math.round(ms / 60000));
+    if (m < 60) return tt('hace ' + m + ' min', m + ' min ago');
+    var h = Math.floor(m / 60), r = m % 60;
+    var core = h + ' h' + (r ? ' ' + r + ' min' : '');
+    return tt('hace ' + core, core + ' ago');
+  }
+  function fmtStamp(iso) {
+    return new Intl.DateTimeFormat(state.lang === 'es' ? 'es-CO' : 'en-US', { timeZone: 'America/Bogota', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+  }
+  // Forecast pulled by Claude at WX.at (the page cannot fetch weather itself). d = 8 days from WX.d0: [chance %, condition]; now = condition at WX.at.
+  var WX = {
+    at: '2026-12-03T15:10:00-05:00', d0: '2026-12-03',
+    pts: {
+      'Bogotá':         { now: 'cloudy', d: [[55,'drizzle'],[20,'cloudy'],[15,'cloudy'],[75,'rain'],[75,'rain'],[20,'cloudy'],[15,'cloudy'],[15,'cloudy']] },
+      'Chipaque':       { now: 'partly', d: [[20,'drizzle'],[15,'cloudy'],[10,'cloudy'],[65,'cloudy'],[70,'cloudy'],[15,'cloudy'],[15,'cloudy'],[10,'cloudy']] },
+      'Puente Quetame': { now: 'drizzle', d: [[45,'drizzle'],[15,'cloudy'],[15,'cloudy'],[20,'cloudy'],[55,'cloudy'],[15,'cloudy'],[15,'cloudy'],[15,'cloudy']] },
+      'Guayabetal':     { now: 'drizzle', d: [[50,'drizzle'],[15,'cloudy'],[15,'cloudy'],[15,'cloudy'],[30,'cloudy'],[15,'cloudy'],[15,'cloudy'],[15,'cloudy']] },
+      'Villavicencio':  { now: 'partly', d: [[55,'drizzle'],[15,'cloudy'],[15,'cloudy'],[10,'cloudy'],[10,'cloudy'],[10,'cloudy'],[10,'cloudy'],[15,'cloudy']] }
+    }
+  };
+  var ICONS = {
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 8.5 4.75 4.75 0 0 1 17 18H7z"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 5.5 4.75 4.75 0 0 1 17 15"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>'
+  };
+  function renderRain() {
+    var el = $('rainstrip');
+    var ageMs = Date.now() - Date.parse(WX.at);
+    var di = Math.round((Date.parse(state.date + 'T12:00:00Z') - Date.parse(WX.d0 + 'T12:00:00Z')) / 86400000);
+    var inRange = di >= 0 && di <= 7;
+    var useNow = di === 0 && ageMs < 90 * 60000;
+    var pts = RAIN.slice();
+    if (state.dir === 'vb') pts.reverse();
+    var tiles = '';
+    pts.forEach(function (p) {
+      var d = WX.pts[p.n], cls = 'maybe', icon = ICONS.cloud, word = '—', pct = '';
+      if (d && inRange) {
+        var f = d.d[di], ch = f[0];
+        pct = ch + '%';
+        var wetNow = useNow && (d.now === 'drizzle' || d.now === 'rain');
+        if (wetNow) { cls = 'wet'; icon = ICONS.rain; word = tt('Llueve ahora', 'Raining now'); }
+        else if (ch >= 60) { cls = 'wet'; icon = ICONS.rain; word = tt('Lluvia probable', 'Rain likely'); }
+        else if (ch >= 30) { cls = 'maybe'; icon = ICONS.rain; word = tt('Puede llover', 'Maybe rain'); }
+        else { cls = 'dry'; icon = (useNow && d.now === 'partly') ? ICONS.sun : ICONS.cloud; word = tt('Sin lluvia', 'Dry'); }
+      }
+      tiles += '<a class="t ' + cls + (p.crit ? ' crit' : '') + '" target="_blank" rel="noopener" href="' + windyUrl(p) + '">' + icon + '<b>' + p.n + '</b><span class="w">' + word + '</span><span class="p">' + pct + '</span></a>';
+    });
+    var note;
+    if (!inRange) note = tt('Sin pronóstico para esa fecha. Toca un punto para ver el radar.', 'No forecast for that date. Tap a spot to see the radar.');
+    else if (di === 0 && !useNow) note = tt('Dato de las ' + fmtStamp(WX.at) + ' (ya viejo). El % es la probabilidad de lluvia del día. Toca un punto para ver el radar ahora.', 'Data from ' + fmtStamp(WX.at) + ' (now old) · the % is the day’s chance of rain. Tap a spot for the radar now.');
+    else note = tt('Pronóstico de ' + fmtStamp(WX.at) + ' · el % es la probabilidad de lluvia del día. Toca un punto para ver el radar exacto.', 'Forecast from ' + fmtStamp(WX.at) + '. The % is the day’s chance of rain. Tap a spot for the exact radar.');
+    el.innerHTML = '<section class="rs' + (di === 0 && !useNow ? ' old' : '') + '"><h2>' + tt('¿Llueve en la ruta?', 'Rain on the route') + '<small>' + (state.dir === 'bv' ? 'Bogotá → Villavicencio' : 'Villavicencio → Bogotá') + '</small></h2><div class="tiles">' + tiles + '</div><p class="f">' + note + ' <a href="' + windyUrl(RAIN[3]) + '" target="_blank" rel="noopener">' + tt('Ver radar completo ›', 'Full radar ›') + '</a></p></section>';
+  }
+
+  function ppBogHtml() {
+    return '<div><b>' + tt('Bogotá: ¿te toca pico y placa?', 'Bogotá: hit by pico y placa?') + '</b>' +
+      '<p>' + tt('Puedes pagar el Pico y Placa Solidario para circular ese día (hay por día, mes o semestre). Se hace en línea y se paga por PSE; el valor sale en el simulador.', 'You can pay for Pico y Placa Solidario to drive that day (day, month or semester options). It is done online and paid through PSE; the price shows in the simulator.') + '</p>' +
+      '<div class="links"><a class="chip solid" target="_blank" rel="noopener" href="https://picoyplacasolidario.movilidadbogota.gov.co/Inicio">' + tt('Pagar Pico y Placa Solidario', 'Pay Pico y Placa Solidario') + '</a>' +
+      '<a class="chip" target="_blank" rel="noopener" href="https://bogota.gov.co/mi-ciudad/movilidad/como-solicitar-el-permiso-de-pico-y-placa-solidario-en-bogota-2026">' + tt('Instrucciones', 'Instructions') + '</a></div>' +
+      '<p class="sub">' + tt('Es el único sitio oficial. Ignora a quien ofrezca ayuda por WhatsApp, llamada o mensaje, y revisa que la dirección termine en .gov.co.', 'It is the only official site. Ignore anyone offering help by WhatsApp, call or text, and check the address ends in .gov.co.') + '</p></div>';
+  }
+  function renderPP() {
+    $('ppnotes').innerHTML = '<div class="pp">' + (needPP ? '' : '<details><summary>' + tt('¿Te toca pico y placa en Bogotá? Pago solidario', 'Hit by pico y placa in Bogotá? Solidario payment') + '</summary>' + ppBogHtml() + '</details>') +
+      '<div><b>' + tt('Villavicencio: solo aplica en el centro', 'Villavicencio: center only') + '</b>' +
+      '<p>' + tt('La restricción rige dentro de un polígono del centro de la ciudad, no en toda Villavicencio. Puedes circular por las vías que lo bordean (Calle 15 / Av. Circunvalar, Av. del Llano, Carrera 30, Carrera 42, entre otras) mientras no entres al polígono. Las motos no tienen pico y placa.', 'The restriction applies inside a polygon in the city center, not across all of Villavicencio. You can drive on the roads that border it (Calle 15 / Av. Circunvalar, Av. del Llano, Carrera 30, Carrera 42, among others) as long as you do not enter the polygon. Motorcycles are exempt.') + '</p>' +
+      '<div class="links"><a class="chip solid" target="_blank" rel="noopener" href="https://villavicencio.gov.co/conozca-los-limites-del-poligono-de-pico-y-placa/">' + tt('Límites y mapa del polígono', 'Polygon limits and map') + '</a></div>' +
+      '<p class="sub">' + tt('Fuente: Alcaldía de Villavicencio. Si tu destino queda cerca del borde, confírmalo con la Secretaría de Movilidad.', 'Source: Villavicencio city hall. If your destination is near the edge, confirm with the Mobility Secretariat.') + '</p></div></div>';
+  }
+
+  function renderDisc() {
+    $('disc').innerHTML = '<div class="disc"><b>' + tt('Guía de apoyo, no información oficial.', 'A helper guide, not official information.') + '</b> ' +
+      tt('Puede tener errores o estar desactualizada. Confirma tú mismo antes de salir; casi todos los enlaces de esta página te llevan a la fuente.', 'It can have mistakes or be out of date. Check for yourself before you leave; most links on this page take you to the source.') + '</div>';
+  }
+
+  function roadStrip() {
+    var it = SNAP.items[0];
+    if (!it || !it.pts || !it.pts.length) return '';
+    var TOT = 85, C = { lane: 'var(--warn)', one: 'var(--warn)', closed: 'var(--stop)', two: 'var(--accent)' };
+    var L = { lane: tt('Reducción de carril', 'Lane reduced'), one: tt('Paso a un carril', 'One lane'), closed: tt('Carril cerrado', 'Lane closed'), two: tt('Paso bidireccional', 'Two-way passage') };
+    var bv = state.dir === 'bv';
+    function pos(k) { var p = k / TOT * 100; return bv ? p : 100 - p; }
+    function kf(k) { var w = Math.floor(k + 1e-9), m = Math.round((k - w) * 1000); return 'K' + w + '+' + ('00' + m).slice(-3); }
+    var marks = '', rows = '';
+    it.pts.forEach(function (p) {
+      var a = pos(p.k1), b = pos(p.k2), left = Math.min(a, b), w = Math.max(Math.abs(a - b), 1.6);
+      marks += '<i class="seg" style="left:' + left.toFixed(1) + '%;width:' + w.toFixed(1) + '%;background:' + C[p.t] + '"></i>';
+      rows += '<li><span class="sw" style="background:' + C[p.t] + '"></span><b>' + (p.k1 === p.k2 ? kf(p.k1) : kf(p.k1) + '–' + kf(p.k2)) + '</b> ' + L[p.t] + '</li>';
+    });
+    if (it.extra) rows += '<li><span class="sw" style="background:var(--muted)"></span>' + (state.lang === 'es' ? it.extra.es : it.extra.en) + '</li>';
+    return '<div class="strip"><b class="sh">' + tt('Dónde, en la vía', 'Where on the road') + '</b><div class="bar">' + marks + '</div><div class="ends"><span>' + (bv ? 'Bogotá K0' : 'Villavicencio K85') + '</span><span>' + (bv ? 'Villavicencio K85' : 'Bogotá K0') + '</span></div><ul>' + rows + '</ul><p class="sub">' + tt('Esquema aproximado: la barra es la vía de K0 a K85 y los puntos vienen del reporte de Coviandina.', 'Approximate schematic: the bar is the road from K0 to K85 and the points come from Coviandina’s report.') + '</p></div>';
+  }
+  function renderSnap() {
+    var now = Date.now();
+    var newest = Math.max.apply(null, SNAP.items.map(function (i) { return Date.parse(i.at); }));
+    var stale = now - newest > 2 * 3600000;
+    var KINDS = {
+      closed: ['stop', tt('Cierre total', 'Full closure')],
+      lane: ['warn', tt('Paso a un carril', 'One lane open')],
+      works: ['info', tt('Obras o cierre temporal', 'Works or temporary closure')]
+    };
+    var items = SNAP.items.map(function (i) {
+      var kd = KINDS[i.kind];
+      return '<li>' + (kd ? pill(kd[0], kd[1]) + ' ' : '') + '<b>' + fmtStamp(i.at) + ' · ' + ageTxt(now - Date.parse(i.at)) + '</b><br>' + (state.lang === 'es' ? i.es : i.en) +
+        ' <a href="' + i.url + '" target="_blank" rel="noopener">' + tt('Fuente: ', 'Source: ') + i.src + '</a></li>';
+    }).join('');
+    var msg = stale
+      ? tt('Este es el reporte más reciente que encontré y ya tiene varias horas. No pude leer la cuenta de Coviandina en X, así que no sé si la vía ya reabrió. Confírmalo en la fuente antes de salir.', 'This is the newest report I found and it is several hours old. I could not read Coviandina’s X account, so I do not know whether the road has reopened. Confirm at the source before you leave.')
+      : tt('Reporte reciente. Confírmalo en Coviandina antes de salir.', 'Recent report. Confirm with Coviandina before you leave.');
+    $('snap').innerHTML = '<section class="snap' + (stale ? '' : ' fresh') + '"><header><h2>' + tt('Último reporte de la vía', 'Latest road report') + '</h2>' +
+      pill(stale ? 'warn' : 'go', stale ? tt('Sin confirmar', 'Unconfirmed') : tt('Reciente', 'Recent')) + '</header><ul>' + items + '</ul><p><b>' + tt('Reversible', 'Reversible') + ':</b> ' + (state.lang === 'es' ? REV.es : REV.en) + ' <a href="' + REV.url + '" target="_blank" rel="noopener">coviandina.com</a></p>' + roadStrip() + '<p>' + msg + '</p>' +
+      '<div class="links"><a class="chip solid" target="_blank" rel="noopener" href="https://x.com/CoviandinaSAS">Coviandina X</a>' +
+      '</div>' +
+      '<details class="how"><summary>' + tt('¿Cierre real u obras? Cómo leer el reporte', 'Real closure or roadworks? How to read the report') + '</summary><ul>' +
+      '<li>' + pill('stop', tt('Cierre total', 'Full closure')) + ' ' + tt('Nadie pasa (accidente, derrumbe, derrame). No hay hora segura: espera hasta que Coviandina diga que abrió.', 'Nobody gets through (crash, landslide, spill). No safe time: wait until Coviandina says it reopened.') + '</li>' +
+      '<li>' + pill('warn', tt('Paso a un carril / pare y siga', 'One lane / stop-and-go')) + ' ' + tt('Sí se pasa, por turnos y con demora. Normal en obras y después de derrumbes.', 'You get through in turns, with delays. Normal during works and after landslides.') + '</li>' +
+      '<li>' + pill('info', tt('Obras o cierre programado', 'Works or scheduled closure')) + ' ' + tt('Tiene horario anunciado. Sal fuera de esa franja y no habrá sorpresa.', 'It has announced hours. Leave outside that window and there is no surprise.') + '</li>' +
+      '</ul><p class="sub">' + tt('Yo clasifico por las palabras del reporte. Si dice “cierre total” pero luego “paso a un carril”, manda el más reciente.', 'I classify by the report’s wording. If it says “full closure” and later “one lane”, the newest one wins.') + '</p></details>' +
+      '<p class="sub">' + tt('Revisado el ', 'Checked ') + fmtStamp(SNAP.checkedAt) + '</p></section>';
+  }
+
+  function fillTime() {
+    var hh = $('hh'), mm = $('mm');
+    if (!hh.options.length) {
+      for (var h = 1; h <= 12; h++) { var o = document.createElement('option'); o.value = String(h); o.textContent = String(h); hh.appendChild(o); }
+      for (var m = 0; m < 60; m += 5) { var o2 = document.createElement('option'); o2.value = pad(m); o2.textContent = pad(m); mm.appendChild(o2); }
+    }
+    var p = state.time.split(':'), H = +p[0], M = +p[1];
+    hh.value = String(((H + 11) % 12) + 1);
+    mm.value = pad(Math.floor(M / 5) * 5);
+    $('am').setAttribute('aria-pressed', String(H < 12));
+    $('pm').setAttribute('aria-pressed', String(H >= 12));
+  }
+  function readTime() {
+    var h12 = +$('hh').value, pm = $('pm').getAttribute('aria-pressed') === 'true';
+    state.time = pad((h12 % 12) + (pm ? 12 : 0)) + ':' + $('mm').value;
+  }
+
+  function stopStatus(a, b) {
+    var it = SNAP.items[0];
+    if (!it || !it.pts || Date.now() - Date.parse(it.at) > 3 * 3600000) return null;
+    var w = null;
+    it.pts.forEach(function (p) { if (p.k2 >= a && p.k1 <= b) { if (p.t === 'closed') w = 'closed'; else if (w !== 'closed') w = 'lane'; } });
+    return w;
+  }
+  function renderStatic() {
+    document.documentElement.lang = state.lang;
+    $('h-sub').textContent = 'Bogotá ⇄ Villavicencio · K0–K85';
+    $('lb-dir').textContent = tt('Dirección', 'Direction');
+    $('d-bv').textContent = 'Bogotá → Villavicencio';
+    $('d-vb').textContent = 'Villavicencio → Bogotá';
+    $('d-bv').setAttribute('aria-pressed', String(state.dir === 'bv'));
+    $('d-vb').setAttribute('aria-pressed', String(state.dir === 'vb'));
+    $('lb-date').textContent = tt('Fecha', 'Date');
+    $('lb-time').textContent = tt('Hora de salida', 'Departure time');
+    fillTime();
+    $('today').textContent = tt('Ahora', 'Now');
+    $('lb-plate').textContent = tt('Último dígito de tu placa (marca una o varias)', 'Last digit of your plate (pick one or more)');
+    $('lb-fuel').textContent = tt('Tipo de carro', 'Car type');
+    $('fu-gas').textContent = tt('Gasolina / diésel', 'Gas / diesel');
+    $('fu-hyb').textContent = tt('Híbrido', 'Hybrid');
+    $('fu-ev').textContent = tt('Eléctrico', 'Electric');
+    ['gas', 'hyb', 'ev'].forEach(function (k) { $('fu-' + k).setAttribute('aria-pressed', String(state.fuel === k)); });
+    $('l-es').setAttribute('aria-pressed', String(state.lang === 'es'));
+    $('l-en').setAttribute('aria-pressed', String(state.lang === 'en'));
+    var dg = '';
+    for (var i = 0; i <= 9; i++) dg += '<button type="button" data-d="' + i + '" aria-pressed="' + (state.digits.indexOf(i) >= 0) + '">' + i + '</button>';
+    $('digits').innerHTML = dg;
+
+    var dest = destPlace();
+    $('lb-addr').textContent = tt('Dirección de llegada en ' + dest.n + ' (opcional)', 'Arrival address in ' + dest.n + ' (optional)');
+    $('addr').placeholder = state.dir === 'bv' ? tt('Ej. Calle 15 # 30-20, o un lugar', 'E.g. Calle 15 # 30-20, or a place') : tt('Ej. Calle 100 # 15-20, o un lugar', 'E.g. Calle 100 # 15-20, or a place');
+    $('s-nav').textContent = tt('Navegar', 'Navigate');
+    renderNav();
+
+    $('s-toll').textContent = tt('Peajes y valores', 'Tolls and prices');
+    $('s-toll-lead').textContent = tt('Tarifa general para carro (categoría I), vigente del 16 de enero de 2026 al 15 de enero de 2027. Si tienes tarifa diferencial de residente, pagas menos. Puede cobrar por sentido: confirma en el peaje.', 'General rate for a car (category I), valid 16 January 2026 to 15 January 2027. Residents with the differential rate pay less. Charging can depend on direction: confirm at the booth.');
+    var tl = TOLLS.slice();
+    if (state.dir === 'vb') tl.reverse();
+    var th = '';
+    tl.forEach(function (x) {
+      th += '<div class="toll"><div><b>' + x.n + '</b><span class="n">' + (state.lang === 'es' ? x.es : x.en) + '</span></div><span class="price">' + money(x.price) + '</span></div>';
+    });
+    $('tolls').innerHTML = th + '<div class="srcs">' + tt('Fuente', 'Source') + ': <a href="https://www.eltiempo.com/bogota/aumentan-los-precios-en-los-peajes-de-la-via-bogota-villavicencio-asi-quedaron-las-tarifas-3524841" target="_blank" rel="noopener">El Tiempo</a> · <a href="https://www.alerta.com.co/bolsillo/precios-peajes-via-bogota-villavicencio-2026-232231" target="_blank" rel="noopener">Alerta Colombia</a> · <a href="https://coviandina.com" target="_blank" rel="noopener">coviandina.com</a></div>';
+
+    $('s-road').textContent = tt('Estado de la vía ahora', 'Road status right now');
+    $('s-road-lead').textContent = tt('Cierres, derrumbes y pasos a un carril cambian en minutos. Cruza Coviandina con la Policía de Tránsito y las fuentes oficiales de abajo; si no coinciden, manda el reporte más reciente.', 'Closures, landslides and one-lane passes change within minutes. Cross-check Coviandina with the Traffic Police and the official sources below; if they conflict, the newest report wins.');
+    $('sources').innerHTML = '<details class="more"><summary>' + tt('Más fuentes oficiales', 'More official sources') + '</summary><div class="sources">' +
+      '<a href="https://x.com/CoviandinaSAS" target="_blank" rel="noopener"><b>Coviandina @CoviandinaSAS</b><span>' + tt('Reportes con hora: “Estado de la vía Bogotá-Villavicencio”. No necesitas cuenta para leer.', 'Timed reports: “Estado de la vía Bogotá-Villavicencio”. No account needed to read.') + '</span></a>' +
+      '<a href="https://coviandina.com/noticias" target="_blank" rel="noopener"><b>coviandina.com/noticias</b><span>' + tt('Plan de reversible y cierres programados, publicado unos días antes de cada puente.', 'Reversible plans and scheduled closures, posted a few days before each long weekend.') + '</span></a>' +
+      '<a href="https://www.policia.gov.co/estado-de-las-vias" target="_blank" rel="noopener"><b>' + tt('Policía de Tránsito: estado de las vías', 'Traffic Police: road status') + '</b><span>' + tt('Reportes oficiales de la Policía Nacional para cruzar con Coviandina.', 'Official National Police reports to cross-check with Coviandina.') + '</span></a>' +
+      '<a href="https://www.ani.gov.co/reporteviaalllano" target="_blank" rel="noopener"><b>' + tt('ANI: reporte Vía al Llano', 'ANI: Vía al Llano report') + '</b><span>' + tt('Parte oficial de la Agencia Nacional de Infraestructura.', 'Official report from the National Infrastructure Agency.') + '</span></a>' +
+      '<a href="https://bogota.gov.co/mi-ciudad/movilidad" target="_blank" rel="noopener"><b>' + tt('Secretaría de Movilidad de Bogotá', 'Bogotá Mobility Secretariat') + '</b><span>' + tt('Publica cada día “Así está la movilidad en la Vía al Llano” y el pico y placa.', 'Publishes “Así está la movilidad en la Vía al Llano” and pico y placa daily.') + '</span></a>' +
+      '<a href="https://x.com/numeral767" target="_blank" rel="noopener"><b>INVIAS #767</b><span>' + tt('Segunda señal oficial si Coviandina no aclara.', 'Second official signal if Coviandina is unclear.') + '</span></a>' +
+      '<a href="https://www.radionacional.co/noticias-colombia/estado-de-l-bogota-villavicencio" target="_blank" rel="noopener"><b>Radio Nacional</b><span>' + tt('Resumen del día con rutas alternas.', 'Daily summary with alternate routes.') + '</span></a></div></details>';
+
+    var hasForm = /^https:\/\//.test(FORM_URL);
+    $('s-fb').hidden = $('s-fb-lead').hidden = $('fb').hidden = !hasForm;
+    if (hasForm) {
+      $('s-fb').textContent = tt('Comentarios y sugerencias', 'Comments and suggestions');
+      $('s-fb-lead').textContent = tt('¿Te sirvió? ¿Qué falta o qué está mal? Es anónimo y toma un minuto.', 'Did it help? What is missing or wrong? It is anonymous and takes a minute.');
+      $('fb').innerHTML = '<a class="chip solid" target="_blank" rel="noopener" href="' + FORM_URL + '">' + tt('Dejar un comentario', 'Leave a comment') + '</a>';
+    }
+    $('s-alert').textContent = tt('Recibe los avisos en tu celular', 'Get alerts on your phone');
+    $('alert').innerHTML =
+      '<li>' + tt('Toca “Coviandina X” (arriba o en esta sección). Si tienes X en el celular, se abre ahí con tu propia cuenta.', 'Tap “Coviandina X” (above or in this section). If you have X on your phone, it opens there with your own account.') + '</li>' +
+      '<li>' + tt('En la cuenta, toca la campana y activa las notificaciones. Así te llegan los cierres y accidentes apenas los publican.', 'On the account, tap the bell and turn notifications on. You get closures and accidents as soon as they are posted.') + '</li>' +
+      '<li>' + tt('Sin X: mira coviandina.com/noticias o llama al #767 de INVIAS antes de salir.', 'No X: check coviandina.com/noticias or call INVIAS #767 before you leave.') + '</li>';
+
+    $('s-spine').textContent = tt('La ruta, punto por punto', 'The road, point by point');
+    $('s-spine-lead').textContent = tt('Los marcadores K son kilómetros desde El Uval, en Bogotá.', 'K markers are kilometers from El Uval, in Bogotá.');
+    var stops = [
+      { a: 0, b: 3, k: 'K0', h: 'El Uval', p: tt('Salida de Bogotá. Aquí cierran hacia Villavicencio cuando hay reversible.', 'Bogotá exit. This is where they close toward Villavicencio during a reversible.') },
+      { a: 10, b: 20, k: 'K12–18', h: 'Chipaque', p: tt('La variante del K18 a veces se habilita solo por horas.', 'The K18 bypass is sometimes opened only for set hours.') },
+      { a: 33, b: 39, k: 'K35–37', h: 'El Tablón', p: tt('Zona de obras y pasos alternos frecuentes.', 'Frequent works and alternating one-lane passes.') },
+      { a: 53, b: 70, k: 'K55–65', h: tt('Quebradablanca y Guayabetal', 'Quebradablanca and Guayabetal'), p: tt('Túnel y puente de Quebradablanca, luego la zona de derrumbes. K58 es el punto crítico histórico. Con lluvia fuerte cierran por prevención.', 'Quebradablanca tunnel and bridge, then the landslide zone. K58 is the historic critical point. Heavy rain triggers precautionary closures.') },
+      { a: 80, b: 85, k: 'K83–85', h: tt('Peaje Pipiral / Llano Lindo', 'Pipiral toll / Llano Lindo'), p: tt('Lado de Villavicencio. Punto de control de cierres.', 'Villavicencio side. Closure control point.') }
+    ];
+    if (state.dir === 'vb') stops.reverse();
+    var html = '';
+    stops.forEach(function (s) {
+      var st = stopStatus(s.a, s.b);
+      html += '<li class="stop' + (st === 'closed' ? ' crit' : st ? ' wk' : '') + '"><div class="k"><span>' + s.k + '</span></div><div><h3>' + s.h + '</h3><p>' + s.p + '</p>' + (st ? '<p class="today">' + (st === 'closed' ? tt('Reporte de hoy: carril cerrado.', 'Today’s report: lane closed.') : tt('Reporte de hoy: paso reducido.', 'Today’s report: reduced passage.')) + '</p>' : '') + '</div></li>';
+    });
+    $('spine').innerHTML = html;
+
+    $('notes').innerHTML =
+      '<p>' + tt('Pico y placa Bogotá: fecha par o impar, lunes a viernes. Pico y placa Villavicencio: rotación 2026, válida hasta el 22 de diciembre de 2026. Festivos: calendario 2026. El viaje se calcula con 2.5 a 3.5 horas de manejo.', 'Bogotá pico y placa: odd or even date, Monday to Friday. Villavicencio pico y placa: 2026 rotation, valid until 22 December 2026. Holidays: 2026 calendar. Trip time is worked out at 2.5 to 3.5 hours of driving.') + '</p>' +
+      '<p>' + tt('Peajes: tarifas generales 2026 publicadas por Infobae, El Tiempo y Alerta Colombia. Las tarifas se ajustan cada enero.', 'Tolls: 2026 general rates as published by Infobae, El Tiempo and Alerta Colombia. Rates are adjusted every January.') + '</p>' +
+      '<p>' + tt('Esta página calcula las reglas; no es información oficial y no lee el estado de la vía ni la lluvia por sí sola. La información puede no ser 100 % exacta: cada persona debe hacer su propia verificación en bogota.gov.co, la Secretaría de Movilidad de Villavicencio y Coviandina antes de viajar. Quien la comparte y quien la hizo no se hacen responsables por decisiones tomadas con ella.', 'This page works out the rules; it is not official information and does not read road status or rain on its own. Information may not be 100% accurate: everyone should do their own checking at bogota.gov.co, the Villavicencio Mobility office and Coviandina before traveling. Its sharers and author are not responsible for decisions made with it.') + '</p>';
+  }
+
+  function all() { renderStatic(); render(); renderSnap(); renderRain(); renderPP(); renderDisc(); }
+  $('d-bv').addEventListener('click', function () { state.dir = 'bv'; all(); });
+  $('d-vb').addEventListener('click', function () { state.dir = 'vb'; all(); });
+  ['gas', 'hyb', 'ev'].forEach(function (k) {
+    $('fu-' + k).addEventListener('click', function () {
+      state.fuel = k; save();
+      ['gas', 'hyb', 'ev'].forEach(function (j) { $('fu-' + j).setAttribute('aria-pressed', String(state.fuel === j)); });
+      render();
+    });
+  });
+  $('l-es').addEventListener('click', function () { state.lang = 'es'; save(); all(); });
+  $('l-en').addEventListener('click', function () { state.lang = 'en'; save(); all(); });
+  $('today').addEventListener('click', function () { var n = bogotaNow(); state.date = n.date; state.time = n.time; $('date').value = state.date; fillTime(); render(); });
+  $('date').addEventListener('change', function (e) { if (e.target.value) { state.date = e.target.value; render(); } });
+  $('hh').addEventListener('change', function () { readTime(); render(); });
+  $('mm').addEventListener('change', function () { readTime(); render(); });
+  $('am').addEventListener('click', function () { $('am').setAttribute('aria-pressed', 'true'); $('pm').setAttribute('aria-pressed', 'false'); readTime(); render(); });
+  $('pm').addEventListener('click', function () { $('pm').setAttribute('aria-pressed', 'true'); $('am').setAttribute('aria-pressed', 'false'); readTime(); render(); });
+  $('addr').addEventListener('input', renderNav);
+  $('digits').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-d]');
+    if (!b) return;
+    var g = +b.getAttribute('data-d'), ix = state.digits.indexOf(g);
+    if (ix >= 0) { if (state.digits.length > 1) state.digits.splice(ix, 1); }
+    else state.digits.push(g);
+    save();
+    var btns = $('digits').querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', String(state.digits.indexOf(i) >= 0));
+    render();
+  });
+
+  var n = bogotaNow();
+  state.date = n.date; state.time = n.time;
+  $('date').value = state.date;
+  all();
+  setInterval(renderSnap, 60000);
+})();
+</script>
+
+</body>
+</html>
