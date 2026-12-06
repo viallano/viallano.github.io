@@ -372,12 +372,12 @@ a.chip.solid { background: var(--accent); color: var(--accent-ink); }
   var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfeyBFX8C6LRB17pTYl7rSh690ve4gd1-NmgpytcqIm9wU4Bg/viewform';
 
   var needPP = false;
-  var state = { lang: 'es', dir: 'bv', date: '', time: '', digits: [5, 6], fuel: 'gas' };
+  var state = { lang: 'es', dir: 'bv', date: '', time: '', digits: [5], fuel: 'gas' };
   try {
     var sf = localStorage.getItem('vll-fuel');
     if (sf === 'gas' || sf === 'hyb' || sf === 'ev') state.fuel = sf;
     var sd = localStorage.getItem('vll-digits');
-    if (sd && /^[0-9](,[0-9])*$/.test(sd)) state.digits = sd.split(',').map(Number);
+    if (sd && /^[0-9](,[0-9])*$/.test(sd)) state.digits = [Number(sd.split(',')[0])];
     var sl = localStorage.getItem('vll-lang');
     if (sl === 'es' || sl === 'en') state.lang = sl;
   } catch (e) {}
@@ -772,7 +772,7 @@ a.chip.solid { background: var(--accent); color: var(--accent-ink); }
     $('lb-time').textContent = tt('Hora de salida', 'Departure time');
     fillTime();
     $('today').textContent = tt('Ahora', 'Now');
-    $('lb-plate').textContent = tt('Último dígito de tu placa (marca una o varias)', 'Last digit of your plate (pick one or more)');
+    $('lb-plate').textContent = tt('Último dígito de tu placa', 'Last digit of your plate');
     $('lb-fuel').textContent = tt('Tipo de carro', 'Car type');
     $('fu-gas').textContent = tt('Gasolina / diésel', 'Gas / diesel');
     $('fu-hyb').textContent = tt('Híbrido', 'Hybrid');
@@ -869,9 +869,7 @@ a.chip.solid { background: var(--accent); color: var(--accent-ink); }
   $('digits').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-d]');
     if (!b) return;
-    var g = +b.getAttribute('data-d'), ix = state.digits.indexOf(g);
-    if (ix >= 0) { if (state.digits.length > 1) state.digits.splice(ix, 1); }
-    else state.digits.push(g);
+    state.digits = [+b.getAttribute('data-d')];
     save();
     var btns = $('digits').querySelectorAll('button');
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', String(state.digits.indexOf(i) >= 0));
