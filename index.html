@@ -687,7 +687,7 @@ a.chip.solid { background: var(--accent); color: var(--accent-ink); }
 
   function renderDisc() {
     $('disc').innerHTML = '<div class="disc"><b>' + tt('Guía de apoyo, no información oficial.', 'A helper guide, not official information.') + '</b> ' +
-      tt('Puede tener errores o estar desactualizada. Confirma tú mismo antes de salir; casi todos los enlaces de esta página te llevan a la fuente.', 'It can have mistakes or be out of date. Check for yourself before you leave; most links on this page take you to the source.') + '</div>';
+      tt('Puede tener errores o estar desactualizada. Confirma tú mismo antes de salir; casi todos los enlaces de esta página te llevan a la fuente. Contamos visitas y toques (incluido el dígito de placa que eliges), sin datos personales.', 'It can have mistakes or be out of date. Check for yourself before you leave; most links on this page take you to the source. We count visits and taps (including the plate digit you pick), with no personal data.') + '</div>';
   }
 
   function roadStrip() {
@@ -870,6 +870,7 @@ a.chip.solid { background: var(--accent); color: var(--accent-ink); }
     var b = e.target.closest('button[data-d]');
     if (!b) return;
     state.digits = [+b.getAttribute('data-d')];
+    try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'placa-'+state.digits[0],title:'placa '+state.digits[0],event:true});}catch(e){}
     save();
     var btns = $('digits').querySelectorAll('button');
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', String(state.digits.indexOf(i) >= 0));
