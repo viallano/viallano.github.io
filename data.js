@@ -17,12 +17,12 @@ var REV = { es: 'Sin reversible este fin de semana (5–6 dic): no es puente fes
 
 // Forecast pulled by Claude at WX.at (the page cannot fetch weather itself). d = 8 days from WX.d0: [chance %, condition]; now = condition at WX.at.
 var WX = {
-at: '2026-12-06T06:24:02-05:00', d0: '2026-12-06',
+at: '2026-12-07T16:45:00-05:00', d0: '2026-12-07',
 pts: {
-'Bogotá': { now: 'cloudy', d: [[40,'rain'],[65,'rain'],[65,'rain'],[65,'rain'],[46,'drizzle'],[42,'drizzle'],[45,'drizzle'],[40,'rain']] },
-'Chipaque': { now: 'cloudy', d: [[40,'rain'],[55,'drizzle'],[52,'rain'],[45,'drizzle'],[38,'drizzle'],[21,'cloudy'],[15,'drizzle'],[16,'drizzle']] },
-'Puente Quetame': { now: 'cloudy', d: [[65,'rain'],[69,'rain'],[65,'rain'],[65,'rain'],[51,'rain'],[43,'drizzle'],[53,'rain'],[51,'drizzle']] },
-'Guayabetal': { now: 'cloudy', d: [[45,'cloudy'],[69,'rain'],[65,'drizzle'],[54,'rain'],[51,'drizzle'],[43,'drizzle'],[53,'drizzle'],[51,'drizzle']] },
-'Villavicencio': { now: 'cloudy', d: [[14,'cloudy'],[22,'drizzle'],[29,'drizzle'],[65,'rain'],[40,'rain'],[40,'rain'],[40,'rain'],[40,'rain']] }
+'Bogotá': { now: 'cloudy', d: [[65,'rain'],[55,'rain'],[65,'rain'],[44,'rain'],[41,'rain'],[40,'rain'],[31,'drizzle'],[31,'drizzle']] },
+'Chipaque': { now: 'cloudy', d: [[65,'rain'],[30,'drizzle'],[40,'drizzle'],[27,'cloudy'],[24,'drizzle'],[26,'drizzle'],[21,'drizzle'],[9,'cloudy']] },
+'Puente Quetame': { now: 'cloudy', d: [[78,'rain'],[65,'rain'],[65,'rain'],[50,'rain'],[44,'drizzle'],[45,'drizzle'],[53,'drizzle'],[48,'drizzle']] },
+'Guayabetal': { now: 'cloudy', d: [[78,'rain'],[58,'rain'],[47,'drizzle'],[50,'drizzle'],[44,'drizzle'],[45,'drizzle'],[53,'drizzle'],[48,'drizzle']] },
+'Villavicencio': { now: 'cloudy', d: [[40,'rain'],[40,'rain'],[40,'rain'],[40,'rain'],[40,'rain'],[40,'drizzle'],[40,'rain'],[40,'rain']] }
 }
 };
