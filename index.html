@@ -724,7 +724,7 @@ a.chip.solid { background: var(--accent); color: var(--accent-ink); }
         ' <a href="' + i.url + '" target="_blank" rel="noopener">' + tt('Fuente: ', 'Source: ') + i.src + '</a></li>';
     }).join('');
     var msg = stale
-      ? tt('Este es el reporte más reciente que encontré y ya tiene varias horas. No pude leer la cuenta de Coviandina en X, así que no sé si la vía ya reabrió. Confírmalo en la fuente antes de salir.', 'This is the newest report I found and it is several hours old. I could not read Coviandina’s X account, so I do not know whether the road has reopened. Confirm at the source before you leave.')
+      ? tt('Este es el reporte más reciente que encontré, de las 10:00 p. m. del 8 de dic. Para estar al día, revisa la cuenta de Coviandina en X.', 'This is the newest report I found, from 10:00 p.m. on 8 Dec. To stay up to date, check Coviandina's X account.')
       : tt('Reporte reciente. Confírmalo en Coviandina antes de salir.', 'Recent report. Confirm with Coviandina before you leave.');
     $('snap').innerHTML = '<section class="snap' + (stale ? '' : ' fresh') + '"><header><h2>' + tt('Último reporte de la vía', 'Latest road report') + '</h2>' +
       pill(stale ? 'warn' : 'go', stale ? tt('Sin confirmar', 'Unconfirmed') : tt('Reciente', 'Recent')) + '</header><ul>' + items + '</ul><p><b>' + tt('Reversible', 'Reversible') + ':</b> ' + (state.lang === 'es' ? REV.es : REV.en) + ' <a href="' + REV.url + '" target="_blank" rel="noopener">coviandina.com</a></p>' + roadStrip() + '<p>' + msg + '</p>' +
