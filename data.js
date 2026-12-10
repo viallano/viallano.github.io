@@ -1,13 +1,13 @@
 // DATA: refreshed by scheduled tasks. Only edit values inside SNAP, REV, WX.
 // Reports found by Claude at checkedAt. The page cannot read X or the news by itself, so this block is refreshed by republishing.
 var SNAP = {
-checkedAt: '2026-12-10T10:09:00-05:00',
+checkedAt: '2026-12-10T14:10:00-05:00',
 items: [{
-at: '2026-12-10T10:02:00-05:00',
+at: '2026-12-10T12:00:00-05:00',
 kind: 'works',
 es: 'Trabajos de mantenimiento: reducción de carril en el K52+400, K39+800, K14+560 y K77+350 y en los túneles Hoya Baja y Guacapate; pasos alternos en el K19+000. No reporta cierre total.',
 en: 'Maintenance work: lane reduced at K52+400, K39+800, K14+560 and K77+350 and in the Hoya Baja and Guacapate tunnels; alternating passage at K19+000. No full closure reported.',
-src: 'Coviandina en X (10:02 a. m., 10 dic)',
+src: 'Coviandina en X (12:00 m., 10 dic)',
 url: 'https://x.com/CoviandinaSAS',
 pts: [{ k1: 14.56, k2: 14.56, t: 'lane' }, { k1: 19, k2: 19, t: 'one' }, { k1: 39.8, k2: 39.8, t: 'lane' }, { k1: 52.4, k2: 52.4, t: 'lane' }, { k1: 77.35, k2: 77.35, t: 'lane' }],
 extra: { es: 'Túneles Hoya Baja y Guacapate: reducción de carril.', en: 'Hoya Baja and Guacapate tunnels: lane reduced.' }
@@ -22,7 +22,7 @@ pts: [{ k1: 17.5, k2: 18.3, t: 'lane' }, { k1: 18.3, k2: 18.9, t: 'two' }, { k1:
 extra: { es: 'Túnel Quebradablanca: paso a un carril.', en: 'Quebradablanca tunnel: one lane.' }
 }]
 };
-var REV = { es: 'Sin aviso de reversible en coviandina.com (último aviso: 13 nov, tarifas) ni en los reportes de X (10 dic, 10:02 a. m.). Los cambios del día salen en X.', en: 'No reversible notice on coviandina.com (latest notice: 13 Nov, tolls) or in the X reports (10 Dec, 10:02 am). Day-of changes appear on X.', url: 'https://coviandina.com/noticias' };
+var REV = { es: 'Sin aviso de reversible en coviandina.com (último aviso: 13 nov, tarifas) ni en los reportes de X (10 dic, 12:00 m.). Los cambios del día salen en X.', en: 'No reversible notice on coviandina.com (latest notice: 13 Nov, tolls) or in the X reports (10 Dec, 12:00 pm). Day-of changes appear on X.', url: 'https://coviandina.com/noticias' };
 
 // Forecast pulled by Claude at WX.at (the page cannot fetch weather itself). d = 8 days from WX.d0: [chance %, condition]; now = condition at WX.at.
 var WX = {
