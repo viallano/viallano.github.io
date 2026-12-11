@@ -34,7 +34,7 @@ var REV = { es: 'Sin aviso de reversible en coviandina.com (último aviso: 13 no
 
 // Forecast pulled by Claude at WX.at (the page cannot fetch weather itself). d = 8 days from WX.d0: [chance %, condition]; now = condition at WX.at.
 var WX = {
-at: '2026-12-11T15:09:00-05:00', d0: '2026-12-11',
+at: '2026-12-11T18:15:00-05:00', d0: '2026-12-11',
 pts: {
 'Bogotá': { now: 'cloudy', d: [[40,'drizzle'],[33,'drizzle'],[18,'drizzle'],[14,'cloudy'],[23,'cloudy'],[27,'drizzle'],[25,'drizzle'],[40,'drizzle']] },
 'Chipaque': { now: 'cloudy', d: [[15,'drizzle'],[28,'drizzle'],[31,'drizzle'],[2,'cloudy'],[2,'cloudy'],[2,'cloudy'],[2,'cloudy'],[40,'drizzle']] },
