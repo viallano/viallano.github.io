@@ -1,7 +1,7 @@
 // DATA: refreshed by scheduled tasks. Only edit values inside SNAP, REV, WX.
 // Reports found by Claude at checkedAt. The page cannot read X or the news by itself, so this block is refreshed by republishing.
 var SNAP = {
-checkedAt: '2026-12-10T22:10:00-05:00',
+checkedAt: '2026-12-11T04:12:00-05:00',
 items: [{
 at: '2026-12-10T22:06:00-05:00',
 kind: 'lane',
