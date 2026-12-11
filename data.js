@@ -26,12 +26,12 @@ var REV = { es: 'Sin aviso de reversible en coviandina.com (último aviso: 13 no
 
 // Forecast pulled by Claude at WX.at (the page cannot fetch weather itself). d = 8 days from WX.d0: [chance %, condition]; now = condition at WX.at.
 var WX = {
-at: '2026-12-11T06:10:00-05:00', d0: '2026-12-11',
+at: '2026-12-11T09:09:00-05:00', d0: '2026-12-11',
 pts: {
-'Bogotá': { now: 'cloudy', d: [[37,'drizzle'],[36,'drizzle'],[17,'cloudy'],[14,'cloudy'],[25,'cloudy'],[36,'drizzle'],[65,'rain'],[65,'rain']] },
-'Chipaque': { now: 'cloudy', d: [[16,'cloudy'],[28,'drizzle'],[25,'drizzle'],[2,'cloudy'],[3,'cloudy'],[6,'drizzle'],[3,'drizzle'],[9,'drizzle']] },
-'Puente Quetame': { now: 'cloudy', d: [[42,'drizzle'],[49,'drizzle'],[43,'drizzle'],[33,'drizzle'],[37,'rain'],[40,'drizzle'],[34,'drizzle'],[65,'rain']] },
-'Guayabetal': { now: 'cloudy', d: [[42,'drizzle'],[49,'rain'],[43,'drizzle'],[33,'drizzle'],[37,'cloudy'],[33,'drizzle'],[34,'cloudy'],[51,'drizzle']] },
-'Villavicencio': { now: 'cloudy', d: [[65,'rain'],[65,'rain'],[40,'drizzle'],[40,'drizzle'],[2,'cloudy'],[1,'cloudy'],[3,'cloudy'],[40,'drizzle']] }
+'Bogotá': { now: 'cloudy', d: [[37,'drizzle'],[36,'drizzle'],[17,'drizzle'],[14,'cloudy'],[25,'cloudy'],[36,'drizzle'],[65,'rain'],[65,'rain']] },
+'Chipaque': { now: 'cloudy', d: [[16,'cloudy'],[28,'drizzle'],[25,'drizzle'],[2,'cloudy'],[3,'cloudy'],[6,'cloudy'],[3,'cloudy'],[9,'drizzle']] },
+'Puente Quetame': { now: 'cloudy', d: [[42,'rain'],[49,'drizzle'],[43,'drizzle'],[33,'drizzle'],[37,'drizzle'],[33,'drizzle'],[34,'drizzle'],[65,'rain']] },
+'Guayabetal': { now: 'cloudy', d: [[42,'drizzle'],[49,'rain'],[43,'drizzle'],[33,'drizzle'],[37,'cloudy'],[33,'cloudy'],[34,'cloudy'],[51,'drizzle']] },
+'Villavicencio': { now: 'cloudy', d: [[65,'rain'],[65,'rain'],[30,'drizzle'],[10,'drizzle'],[2,'cloudy'],[1,'cloudy'],[3,'cloudy'],[40,'drizzle']] }
 }
 };
