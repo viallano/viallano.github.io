@@ -1,7 +1,7 @@
 // DATA: refreshed by scheduled tasks. Only edit values inside SNAP, REV, WX.
 // Reports found by Claude at checkedAt. The page cannot read X or the news by itself, so this block is refreshed by republishing.
 var SNAP = {
-checkedAt: '2026-12-28T04:12:00-05:00',
+checkedAt: '2026-12-28T06:12:00-05:00',
 items: [{
 at: '2026-12-27T22:00:00-05:00',
 kind: 'lane',
@@ -35,12 +35,12 @@ var REV = { es: 'Sin aviso de reversible en coviandina.com (último aviso: 13 no
 
 // Forecast pulled by Claude at WX.at (the page cannot fetch weather itself). d = 8 days from WX.d0: [chance %, condition]; now = condition at WX.at.
 var WX = {
-at: '2026-12-28T06:09:00-05:00', d0: '2026-12-28',
+at: '2026-12-27T23:00:00-05:00', d0: '2026-12-27',
 pts: {
-'Bogotá': { now: 'cloudy', d: [[40,'drizzle'],[50,'drizzle'],[57,'rain'],[56,'rain'],[65,'rain'],[62,'drizzle'],[52,'rain'],[59,'drizzle']] },
-'Chipaque': { now: 'cloudy', d: [[52,'drizzle'],[25,'cloudy'],[40,'rain'],[39,'drizzle'],[43,'drizzle'],[55,'drizzle'],[49,'rain'],[48,'rain']] },
-'Puente Quetame': { now: 'cloudy', d: [[46,'drizzle'],[65,'rain'],[65,'rain'],[72,'rain'],[68,'rain'],[74,'rain'],[71,'rain'],[78,'rain']] },
-'Guayabetal': { now: 'cloudy', d: [[46,'cloudy'],[45,'drizzle'],[65,'rain'],[72,'rain'],[68,'rain'],[74,'drizzle'],[71,'rain'],[78,'rain']] },
-'Villavicencio': { now: 'cloudy', d: [[1,'cloudy'],[14,'drizzle'],[65,'rain'],[65,'rain'],[74,'rain'],[83,'drizzle'],[79,'rain'],[76,'rain']] }
+'Bogotá': { now: 'cloudy', d: [[31,'drizzle'],[40,'drizzle'],[50,'rain'],[57,'rain'],[65,'rain'],[65,'rain'],[62,'drizzle'],[52,'drizzle']] },
+'Chipaque': { now: 'cloudy', d: [[70,'rain'],[52,'drizzle'],[25,'drizzle'],[34,'drizzle'],[39,'cloudy'],[65,'rain'],[55,'drizzle'],[49,'drizzle']] },
+'Puente Quetame': { now: 'cloudy', d: [[81,'rain'],[46,'drizzle'],[65,'rain'],[65,'rain'],[72,'rain'],[68,'rain'],[74,'rain'],[71,'rain']] },
+'Guayabetal': { now: 'cloudy', d: [[81,'drizzle'],[46,'cloudy'],[45,'drizzle'],[65,'rain'],[72,'rain'],[68,'rain'],[74,'rain'],[71,'drizzle']] },
+'Villavicencio': { now: 'cloudy', d: [[19,'cloudy'],[1,'cloudy'],[14,'drizzle'],[65,'rain'],[65,'rain'],[74,'rain'],[83,'rain'],[79,'rain']] }
 }
 };
